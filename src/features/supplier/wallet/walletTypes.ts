@@ -18,3 +18,17 @@ export interface WithdrawalRequestPayload {
   amount: number;
   currency?: string;
 }
+
+export interface WithdrawalOtpPayload {
+  amount: number;
+  currency?: string;
+}
+
+export interface WithdrawalOtpResponse {
+  sentTo: string;
+  expiresAt: string;
+}
+
+export interface WithdrawalRequestPayload extends WithdrawalOtpPayload {
+  otp: string;
+}

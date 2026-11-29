@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchWalletBalance, fetchWalletTransactions, requestWithdrawal } from './walletApi';
+import { 
+  fetchWalletBalance, fetchWalletTransactions, requestWithdrawal,
+  requestWithdrawalOtp
+} from './walletApi';
 import { normalizeWalletBalance, normalizeWalletTransactionsList } from './walletUtils';
 import type { WithdrawalRequestPayload } from './walletTypes';
 
@@ -32,4 +35,8 @@ export function useRequestWithdrawalMutation() {
       queryClient.invalidateQueries({ queryKey: WALLET_TRANSACTIONS_QUERY_KEY });
     },
   });
+}
+
+export function useRequestWithdrawalOtpMutation() {
+  return useMutation({ mutationFn: requestWithdrawalOtp });
 }
