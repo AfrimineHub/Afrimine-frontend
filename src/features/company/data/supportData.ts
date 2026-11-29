@@ -11,7 +11,7 @@ export interface FaqCategory {
 }
 
 export const CONTACT_DETAILS = {
-  phone: '+234 (7) 025 326 6610',
+  phone: '+234 (0) 702 532 6610',
   phoneHref: 'tel:+23470253266610',
   hours: 'Monday to Friday, 8:00AM to 5:00PM (WAT)',
   location: 'Vatebra Tech Hub, Ajah (Royal Office Building, 4th Floor, KM 25 Lekki-Epe Expressway, Opposite Fidelity Bank, Ajiwe-Ajah, Lagos, Nigeria)',

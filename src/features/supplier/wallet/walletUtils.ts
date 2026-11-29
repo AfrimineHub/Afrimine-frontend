@@ -1,4 +1,6 @@
 import type { WalletBalance, WalletTransaction } from './walletTypes';
+import { isAxiosError } from 'axios';
+import { getApiErrorMessage } from '@/lib/api/errors';
 
 function pickString(obj: Record<string, unknown>, keys: string[]): string | undefined {
   for (const key of keys) {
@@ -96,3 +98,40 @@ export const WALLET_TRANSACTION_TYPE_STYLES: Record<'credit' | 'debit', string> 
   credit: 'bg-emerald-50 text-emerald-800',
   debit: 'bg-red-50 text-red-700',
 };
+
+/** Status + message from an Axios error. Checks message, then detail, then title. */
+export function readApiError(err: unknown, fallback: string): { status?: number; message: string } {
+  if (isAxiosError(err)) {
+    const body = err.response?.data as unknown;
+    let message: string | undefined;
+    if (typeof body === 'string' && body.trim()) {
+      message = body.trim();
+    } else if (body && typeof body === 'object') {
+      for (const key of ['message', 'detail', 'title']) {
+        const v = (body as Record<string, unknown>)[key];
+        if (typeof v === 'string' && v.trim()) {
+          message = v.trim();
+          break;
+        }
+      }
+    }
+    return { status: err.response?.status, message: message ?? getApiErrorMessage(err, fallback) };
+  }
+  return { message: getApiErrorMessage(err, fallback) };
+}
+
+/** "Please wait N seconds before requesting another code." → N */
+export function parseWaitSeconds(message: string): number | null {
+  const m = message.match(/(\d+)\s*second/i);
+  return m ? Number(m[1]) : null;
+}
+
+/** Errors after which the code is dead and the user must request a new one. */
+export function isWithdrawalCodeInvalidated(message: string): boolean {
+  const s = message.toLowerCase();
+  return (
+    s.startsWith('verification code expired') ||
+    s.startsWith('too many invalid attempts') ||
+    s.startsWith('verification code required')
+  );
+}
