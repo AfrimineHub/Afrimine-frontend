@@ -10,7 +10,8 @@ import {
 } from '@/features/supplier/bookings/bookingsQueries';
 import { 
   normalizeLogisticsStage, 
-  type BookingDetail 
+  type BookingDetail,
+  shouldHideReleaseActions, 
 } from '@/features/supplier/bookings/bookingsUtils';
 import { getApiErrorMessage } from '@/lib/api/errors';
 
@@ -78,12 +79,14 @@ export function BookingLifecycleActions({
     }
   };
 
+  const fundsLocked = shouldHideReleaseActions(booking);
+
   const isSupplier = role === 'supplier';
   const canDispatch = isSupplier && booking.status === 'approved';
   const canConfirmArrival =
-    booking.status === 'active' && (stage === 'Dispatched' || stage === 'EnRoute');
+    !fundsLocked && booking.status === 'active' && (stage === 'Dispatched' || stage === 'EnRoute');
   const canDailyCheck = isSupplier && booking.status === 'active' && stage === 'Arrived';
-  const canReturnClearance = booking.status === 'active' && stage === 'Arrived';
+  const canReturnClearance = !fundsLocked && booking.status === 'active' && stage === 'Arrived';
   const canInsureGit =
     isSupplier &&
     (booking.status === 'approved' || booking.status === 'active') &&
@@ -91,8 +94,11 @@ export function BookingLifecycleActions({
     !booking.gitInsuranceActive;
   const canInsurePar =
     isSupplier && booking.status === 'active' && !parInsuranceActive && !booking.parInsuranceActive;
-  const canConfirmDelivery = !isSupplier && booking.paymentStatus === 'Paid';
-
+  const canConfirmDelivery = 
+    !isSupplier &&
+    !fundsLocked &&
+    (booking.status === 'approved' || booking.status === 'active') &&
+    (booking.paymentStatus === 'InEscrow' || booking.paymentStatus === 'PartiallyReleased');
   const hasAnyAction =
     canDispatch || 
     canConfirmArrival || 

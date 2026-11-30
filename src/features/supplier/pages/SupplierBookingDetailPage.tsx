@@ -12,6 +12,7 @@ import {
   useDeclineBookingMutation,
 } from '@/features/supplier/bookings/bookingsQueries';
 import { normalizeBooking } from '@/features/supplier/bookings/bookingsUtils';
+import { BookingPaymentCta, shouldShowPaymentCta } from '@/features/supplier/components/BookingPaymentCta';
 import { SUPPLIER_BOOKINGS_PATH } from '@/features/supplier/constants';
 import { getApiErrorMessage } from '@/lib/api/errors';
 
@@ -80,6 +81,11 @@ export default function SupplierBookingDetailPage() {
             <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600" role="alert">
               {error}
             </p>
+          )}
+          {shouldShowPaymentCta(booking, 'supplier') && (
+            <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <BookingPaymentCta booking={booking} role="supplier" />
+            </div>
           )}
           <BookingDetailView
             booking={booking}

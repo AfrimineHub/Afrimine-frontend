@@ -7,6 +7,8 @@ import { useBookingsQuery } from '@/features/supplier/bookings/bookingsQueries';
 import {
   BOOKING_STATUS_LABELS,
   BOOKING_STATUS_STYLES,
+  PAYMENT_STATUS_LABELS,
+  PAYMENT_STATUS_STYLES,
   normalizeBookingsList,
 } from '@/features/supplier/bookings/bookingsUtils';
 import { BUYER_BOOKINGS_PATH } from '@/features/supplier/constants';
@@ -59,11 +61,27 @@ export default function MyBookingsPage() {
                       <p className="text-sm text-slate-500">{booking.leasePeriod}</p>
                       <p className="mt-1 text-xs text-slate-400">Next: {booking.nextMilestone}</p>
                     </div>
-                    <span
-                      className={`inline-flex w-fit rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${BOOKING_STATUS_STYLES[booking.status]}`}
-                    >
-                      {BOOKING_STATUS_LABELS[booking.status]}
-                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      <span
+                        className={`inline-flex w-fit rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${BOOKING_STATUS_STYLES[booking.status]}`}
+                      >
+                        {BOOKING_STATUS_LABELS[booking.status]}
+                      </span>
+                      {booking.paymentStatus !== 'AwaitingPayment' ||
+                      booking.status === 'pending' ||
+                      booking.status === 'approved' ? (
+                        <span
+                          className={`inline-flex w-fit rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${PAYMENT_STATUS_STYLES[booking.paymentStatus]}`}
+                        >
+                          {PAYMENT_STATUS_LABELS[booking.paymentStatus]}
+                        </span>
+                      ) : null}
+                    </div>
+                    {booking.paymentStatus === 'AwaitingPayment' && shouldShowPaymentCta(booking) && (
+                      <div className="mt-4 border-t border-slate-100 pt-4">
+                        <BookingPaymentCta booking={booking} />
+                      </div>
+                    )}
                   </div>
                 </Link>
 

@@ -17,6 +17,19 @@ const getStatusStyles = (status: string) => {
   return 'bg-slate-100 text-slate-600';
 };
 
+function ChangeBadge({ percent, neutral = false }: { percent: number | null | undefined; neutral?: boolean }) {
+  if (percent == null) return null;
+  if (percent === 0) return <span className="text-sm font-bold text-slate-400">0%</span>;
+  const up = percent > 0;
+  const Icon = up ? ArrowUpRight : ArrowDownRight;
+  const tone = neutral ? 'text-blue-500' : up ? 'text-emerald-500' : 'text-rose-400';
+  return (
+    <span className={`flex items-center text-sm font-bold ${tone}`}>
+      <Icon size={14} /> {Math.abs(percent)}%
+    </span>
+  );
+}
+
 const RevenueDashboard = () => {
   const [page, setPage] = useState(1);
 
@@ -56,58 +69,52 @@ const RevenueDashboard = () => {
           </p>
         ) : null}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
-              Total Platform Revenue
-            </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
+          <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Total Paid In</p>
             <div className="flex items-baseline gap-2">
-              <h2 className="text-4xl font-black text-slate-800 tracking-tight">
-                {summaryQuery.isLoading
-                  ? '…'
-                  : formatAdminAmount(summary?.totalPlatformRevenue ?? 0, currency)}
+              <h2 className="text-3xl font-black text-slate-800 tracking-tight">
+                {summaryQuery.isLoading ? '…' : formatAdminAmount(summary?.totalPlatformRevenue ?? 0, currency)}
               </h2>
-              {summary?.totalPlatformRevenueChangePercent != null ? (
-                <span className="text-emerald-500 flex items-center text-sm font-bold">
-                  <ArrowUpRight size={14} /> {summary.totalPlatformRevenueChangePercent}%
-                </span>
-              ) : null}
+              <ChangeBadge percent={summary?.totalPlatformRevenueChangePercent} />
             </div>
-            <p className="text-xs text-slate-400 mt-2 font-medium">Total from all asset sales</p>
+            <p className="text-xs text-slate-400 mt-2 font-medium">
+              This month {formatAdminAmount(summary?.thisMonthRevenue ?? 0, currency)} · Last month{' '}
+              {formatAdminAmount(summary?.lastMonthRevenue ?? 0, currency)}
+            </p>
+          </div>
+
+          <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Platform Fees</p>
+            <div className="flex items-baseline gap-2">
+              <h2 className="text-3xl font-black text-slate-800 tracking-tight">
+                {summaryQuery.isLoading ? '…' : formatAdminAmount(summary?.platformFees ?? 0, currency)}
+              </h2>
+              <ChangeBadge percent={summary?.platformFeesChangePercent} />
+            </div>
+            <p className="text-xs text-slate-400 mt-2 font-medium">15% fee on paid bookings</p>
           </div>
 
           <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
             <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Vendor Payouts</p>
             <div className="flex items-baseline gap-2">
-              <h2 className="text-4xl font-black text-slate-800 tracking-tight">
-                {summaryQuery.isLoading
-                  ? '…'
-                  : formatAdminAmount(summary?.vendorPayouts ?? 0, currency)}
+              <h2 className="text-3xl font-black text-slate-800 tracking-tight">
+                {summaryQuery.isLoading ? '…' : formatAdminAmount(summary?.vendorPayouts ?? 0, currency)}
               </h2>
-              {summary?.vendorPayoutsChangePercent != null ? (
-                <span className="text-blue-500 flex items-center text-sm font-bold">
-                  <ArrowUpRight size={14} /> {summary.vendorPayoutsChangePercent}%
-                </span>
-              ) : null}
+              <ChangeBadge percent={summary?.vendorPayoutsChangePercent} />
             </div>
-            <p className="text-xs text-slate-400 mt-2 font-medium">Successfully processed payouts</p>
+            <p className="text-xs text-slate-400 mt-2 font-medium">Released to vendors via milestones</p>
           </div>
 
           <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
             <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Pending Payments</p>
             <div className="flex items-baseline gap-2">
-              <h2 className="text-4xl font-black text-slate-800 tracking-tight">
-                {summaryQuery.isLoading
-                  ? '…'
-                  : formatAdminAmount(summary?.pendingPayments ?? 0, currency)}
+              <h2 className="text-3xl font-black text-slate-800 tracking-tight">
+                {summaryQuery.isLoading ? '…' : formatAdminAmount(summary?.pendingPayments ?? 0, currency)}
               </h2>
-              {summary?.pendingPaymentsChangePercent != null ? (
-                <span className="text-rose-400 flex items-center text-sm font-bold">
-                  <ArrowDownRight size={14} /> {summary.pendingPaymentsChangePercent}%
-                </span>
-              ) : null}
+              <ChangeBadge percent={summary?.pendingPaymentsChangePercent} neutral />
             </div>
-            <p className="text-xs text-slate-400 mt-2 font-medium">Escrowed funds awaiting release</p>
+            <p className="text-xs text-slate-400 mt-2 font-medium">Held in escrow, change since start of month</p>
           </div>
         </div>
 

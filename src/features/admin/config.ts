@@ -18,6 +18,7 @@ export const adminApiPaths = {
   kyc: trimSlash(import.meta.env.VITE_ADMIN_KYC_PATH ?? 'admin/kyc'),
   escrow: trimSlash(import.meta.env.VITE_ADMIN_ESCROW_PATH ?? 'admin/escrow'),
   milestones: trimSlash(import.meta.env.VITE_ADMIN_MILESTONES_PATH ?? 'admin/milestones'),
+  bookings: trimSlash(import.meta.env.VITE_ADMIN_BOOKINGS_PATH ?? 'admin/bookings'),
 } as const;
 
 export const ADMIN_DASHBOARD_QUERY_KEY = ['admin', 'dashboard'] as const;
