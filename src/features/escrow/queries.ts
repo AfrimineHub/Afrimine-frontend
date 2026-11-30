@@ -17,6 +17,12 @@ import {
   submitVendorQuote,
   verifyOrderCheckout,
 } from '@/features/escrow/api';
+import { fetchAdminOrder } from '@/features/admin/api';
+import {
+  ADMIN_DASHBOARD_QUERY_KEY,
+  ADMIN_ESCROW_QUERY_KEY,
+  ADMIN_REVENUE_SUMMARY_QUERY_KEY,
+} from '@/features/admin/config';
 import {
   ADMIN_DISPUTES_QUERY_KEY,
   ESCROW_DETAILS_QUERY_KEY,
@@ -52,6 +58,9 @@ function invalidateAdminDisputeQueries(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ADMIN_ORDERS_QUERY_KEY });
   qc.invalidateQueries({ queryKey: BUYER_ORDERS_QUERY_KEY });
   qc.invalidateQueries({ queryKey: VENDOR_ORDERS_QUERY_KEY });
+  qc.invalidateQueries({ queryKey: ADMIN_ESCROW_QUERY_KEY });
+  qc.invalidateQueries({ queryKey: ADMIN_DASHBOARD_QUERY_KEY });
+  qc.invalidateQueries({ queryKey: ADMIN_REVENUE_SUMMARY_QUERY_KEY });
 }
 
 export function useBuyerOrderEscrowQuery(orderId: string | undefined) {
@@ -203,9 +212,7 @@ export function useResolveAdminDisputeMutation() {
       ...payload
     }: ResolveDisputePayload & { disputeId: string }) =>
       resolveAdminDispute(disputeId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_DISPUTES_QUERY_KEY });
-    },
+    onSuccess: () => invalidateAdminDisputeQueries(queryClient),
   });
 }
 
@@ -215,11 +222,7 @@ export function useFreezeAdminOrderMutation() {
   return useMutation({
     mutationFn: ({ orderId, ...payload }: AdminOrderActionPayload & { orderId: string }) =>
       freezeAdminOrder(orderId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_DISPUTES_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: BUYER_ORDERS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: VENDOR_ORDERS_QUERY_KEY });
-    },
+    onSuccess: () => invalidateAdminDisputeQueries(queryClient),
   });
 }
 
@@ -229,11 +232,7 @@ export function useReleaseAdminOrderFundsMutation() {
   return useMutation({
     mutationFn: ({ orderId, ...payload }: AdminOrderActionPayload & { orderId: string }) =>
       releaseAdminOrderFunds(orderId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_DISPUTES_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: BUYER_ORDERS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: VENDOR_ORDERS_QUERY_KEY });
-    },
+    onSuccess: () => invalidateAdminDisputeQueries(queryClient),
   });
 }
 

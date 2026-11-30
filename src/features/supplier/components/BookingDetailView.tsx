@@ -11,6 +11,7 @@ import {
   type BookingDetail,
   type BookingMilestone,
   type BookingPaymentBreakdown,
+  PAYMENT_STATUS_LABELS,
 } from '@/features/supplier/bookings/bookingsUtils';
 import {
   useBookingDisputesQuery,
@@ -219,10 +220,25 @@ export function BookingDetailView({
               </dd>
             </div>
           ) : null}
-          {booking.paymentStatus ? (
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Payment</dt>
+            <dd className="mt-1 text-sm font-semibold text-slate-900">
+              {PAYMENT_STATUS_LABELS[booking.paymentStatus]}
+            </dd>
+            <p className="mt-1 text-xs text-slate-500">{booking.paymentMessage}</p>
+          </div>
+          {booking.isPaid && booking.amountPaid != null ? (
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Payment</dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">{booking.paymentStatus}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Amount paid</dt>
+              <dd className="mt-1 text-sm font-semibold text-slate-900">
+                {formatMoney(booking.amountPaid, booking.currency)}
+              </dd>
+            </div>
+          ) : null}
+          {booking.paidAt ? (
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Paid on</dt>
+              <dd className="mt-1 text-sm font-semibold text-slate-900">{formatDisputeDate(booking.paidAt)}</dd>
             </div>
           ) : null}
           {booking.declineReason ? (

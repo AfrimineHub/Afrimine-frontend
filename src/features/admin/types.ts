@@ -181,10 +181,14 @@ export interface AdminOrderDetail extends AdminOrderListItem {
 export interface AdminRevenueSummary {
   totalPlatformRevenue: number;
   totalPlatformRevenueChangePercent: number | null;
+  thisMonthRevenue: number;
+  lastMonthRevenue: number;
   vendorPayouts: number;
   vendorPayoutsChangePercent: number | null;
   pendingPayments: number;
   pendingPaymentsChangePercent: number | null;
+  platformFees: number;
+  platformFeesChangePercent: number | null;
   currency: string | null;
 }
 
@@ -270,7 +274,12 @@ export interface UpdateAdminUserPayload {
 
 export interface AdminEscrowItem {
   id: string;
+  source: 'Booking' | 'Order' | string | null;
   orderId: string;
+  bookingId: string | null;
+  listingTitle: string | null;
+  paymentStatus: string | null;
+  fundsFrozen: boolean;
   buyerName: string | null;
   vendorName: string | null;
   amount: number;

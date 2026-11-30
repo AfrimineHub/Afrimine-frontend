@@ -51,6 +51,7 @@ const EquipmentdetailsPage = lazy(() =>
 );
 const MyBookingsPage = lazy(() => import("@/features/marketplace/myBookings/pages/MyBookingsPage"));
 const MyBookingDetailPage = lazy(() => import("@/features/marketplace/myBookings/pages/MyBookingDetailPage"));
+const BookingPaymentReturnPage = lazy(() => import("@/features/marketplace/myBookings/pages/BookingPaymentReturnPage"));
 
 // Misc
 const MessagesPage = lazy(() => import("@/features/messages/pages/MessagesPage"));
@@ -223,6 +224,7 @@ export const router = createBrowserRouter([
               { path: "buyer-profile", element: s(<BuyerProfilePage />) },
               { path: "my-bookings", element: s(<MyBookingsPage />) },
               { path: "my-bookings/:id", element: s(<MyBookingDetailPage />) },
+              { path: "my-bookings/:id/payment-return", element: s(<BookingPaymentReturnPage />) },
             ],
           },
           {

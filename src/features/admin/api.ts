@@ -261,3 +261,7 @@ export async function fetchAdminMilestones(
 export async function releaseAdminMilestone(bookingId: string, milestoneNumber: number): Promise<void> {
   await apiClient.post(`${adminApiPaths.milestones}/${bookingId}/release/${milestoneNumber}`);
 }
+
+export async function releaseAdminBookingFunds(bookingId: string): Promise<void> {
+  await apiClient.post(`${adminApiPaths.bookings}/${bookingId}/release-funds`);
+}

@@ -49,6 +49,7 @@ import {
   fetchAdminEscrow,
   fetchAdminMilestones,
   releaseAdminMilestone,
+  releaseAdminBookingFunds,
 } from '@/features/admin/api';
 import type {
   AdminEscrowQueryParams,
@@ -368,3 +369,14 @@ export function useReleaseAdminMilestoneMutation() {
   });
 }
  
+export function useReleaseAdminBookingFundsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (bookingId: string) => releaseAdminBookingFunds(bookingId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_ESCROW_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_REVENUE_SUMMARY_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DASHBOARD_QUERY_KEY });
+    },
+  });
+}

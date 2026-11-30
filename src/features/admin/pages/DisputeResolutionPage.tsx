@@ -64,6 +64,13 @@ type TimelineStep = {
   state: 'completed' | 'current' | 'pending';
 };
 
+function resolutionDescription(option: { value: Resolution; description: string }, isBookingDispute: boolean) {
+  if (!isBookingDispute) return option.description;
+  return option.value === 'buyer'
+    ? 'The booking becomes Refund pending. Refund the buyer on PayScrow, then confirm it under Escrow.'
+    : 'The booking goes back to escrow and its milestones resume.';
+}
+
 const DisputeResolutionPage = () => {
   const { disputeId } = useParams<{ disputeId: string }>();
   const [actionError, setActionError] = useState<string | null>(null);
@@ -118,7 +125,7 @@ const DisputeResolutionPage = () => {
 
     clearMessages();
     try {
-      await freezeMutation.mutateAsync(dispute.orderId);
+      await freezeMutation.mutateAsync({ orderId: dispute.orderId });
       setActionSuccess('Order funds have been frozen.');
     } catch (error) {
       setActionError(getApiErrorMessage(error, 'Could not freeze funds.'));
@@ -134,7 +141,7 @@ const DisputeResolutionPage = () => {
 
     clearMessages();
     try {
-      await releaseMutation.mutateAsync(dispute.orderId);
+      await releaseMutation.mutateAsync({ orderId: dispute.orderId });
       setActionSuccess('Funds released to the vendor.');
     } catch (error) {
       setActionError(getApiErrorMessage(error, 'Could not release funds.'));
@@ -169,7 +176,9 @@ const DisputeResolutionPage = () => {
       setAdminNote('');
       setActionSuccess(
         resolution === 'buyer'
-          ? 'Dispute resolved in favour of the buyer.'
+          ? isBookingDispute
+            ? 'Resolved in favour of the buyer. The booking is now Refund pending: refund the buyer on PayScrow, then mark it refunded under Escrow.'
+            : 'Dispute resolved in favour of the buyer.'
           : 'Dispute resolved in favour of the vendor.',
       );
     } catch (error) {
@@ -550,7 +559,7 @@ const DisputeResolutionPage = () => {
                   />
                   <span>
                     <span className="block text-sm font-bold text-slate-800">{option.title}</span>
-                    <span className="block text-xs text-slate-500">{option.description}</span>
+                    <span className="block text-xs text-slate-500">{resolutionDescription(option, isBookingDispute)}</span>
                   </span>
                 </label>
               ))}

@@ -1,6 +1,11 @@
 import { apiClient } from '@/lib/api/client';
 import { extractApiData } from '@/lib/api/extractApiData';
 import { supplierBookingsApiPaths } from './bookingsConfig';
+import {
+  normalizeBookingPaymentStatus,
+  type BookingPaymentStatusInfo,
+} from '@/features/supplier/bookings/bookingsUtils';
+
 
 /** Query param values for GET /bookings?status= — PascalCase per API docs. */
 export type BookingStatusFilter =
@@ -32,6 +37,13 @@ export async function fetchBookings(status?: BookingStatusFilter): Promise<unkno
     params: status ? { status } : undefined,
   });
   return extractApiData<unknown>(data);
+}
+
+export async function fetchBookingPaymentStatus(bookingId: string): Promise<BookingPaymentStatusInfo> {
+  const { data } = await apiClient.get(supplierBookingsApiPaths.paymentStatus(bookingId));
+  const normalized = normalizeBookingPaymentStatus(extractApiData<unknown>(data));
+  if (!normalized) throw new Error('Unexpected payment status response.');
+  return normalized;
 }
 
 export async function fetchBooking(bookingId: string): Promise<unknown> {

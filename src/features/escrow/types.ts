@@ -96,6 +96,10 @@ export interface ResolveDisputePayload {
   adminNote?: string;
 }
 
+export interface AdminOrderActionPayload {
+  reason?: string;
+}
+
 export interface AdminOrderDetail {
   id: string;
   listingTitle: string | null;

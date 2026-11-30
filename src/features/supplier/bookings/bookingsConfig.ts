@@ -14,6 +14,7 @@ export const supplierBookingsApiPaths = {
   contract: (bookingId: string) => `bookings/${bookingId}/contract`,
   milestones: (bookingId: string) => `bookings/${bookingId}/milestones`,
   paymentBreakdown: (bookingId: string) => `bookings/${bookingId}/payment-breakdown`,
+  paymentStatus: (bookingId: string) => `bookings/${bookingId}/payment-status`,
   disputes: (bookingId: string) => `bookings/${bookingId}/disputes`,
   /** Supplier-wide dispute list */
   allDisputes: 'disputes',

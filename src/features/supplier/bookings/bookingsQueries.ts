@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   approveBooking,
@@ -22,10 +23,15 @@ import {
   type InsuranceType,
   type RaiseBookingDisputePayload,
   confirmDelivery,
+  fetchBookingPaymentStatus,
 } from './bookingsApi';
+import { normalizePaymentStatus } from './bookingsUtils';
 
 /** Shared with buyer + supplier — GET bookings is role-scoped on the backend. */
 export const BOOKINGS_QUERY_KEY = ['bookings'] as const;
+
+export const PAYMENT_POLL_INTERVAL_MS =4_000;
+export const PAYMENT_POLL_WINDOW_MS = 60_000; 
 
 /** @deprecated Use BOOKINGS_QUERY_KEY */
 export const SUPPLIER_BOOKINGS_QUERY_KEY = BOOKINGS_QUERY_KEY;
@@ -68,13 +74,9 @@ export function useBookingQuery(bookingId: string | undefined) {
     refetchInterval: (query) => {
       const raw = query.state.data as Record<string, unknown> | undefined;
       const status = typeof raw?.status === 'string' ? raw.status.toLowerCase() : '';
-      const paymentStatus = raw?.paymentStatus;
-      const transactionNumber = raw?.payscrowTransactionNumber;
-      // Poll while approved and escrow is not yet funded (link may still be generating).
-      const isApproved = status.includes('approved');
-      const awaitingPayment =
-        isApproved && paymentStatus !== 'Paid' && !transactionNumber;
-      return awaitingPayment ? 8000 : false;
+      const awaitingPayment = normalizePaymentStatus(raw?.paymentStatus) === 'AwaitingPayment' && 
+        raw?.isPaid !== true && !raw?.payScrowTransactionNumber
+      return status.includes('approved') && awaitingPayment ? 8000 : false;
     },
   });
 }
@@ -253,4 +255,43 @@ export function useConfirmDeliveryMutation() {
       invalidateBookingQueries(queryClient, bookingId);
     },
   });
+}
+
+export function useBookingPaymentStatusQuery(bookingId: string|undefined, enabled=true) {
+  const queryClient = useQueryClient();
+  const pollStartAt = useRef(Date.now());
+
+  const query = useQuery({
+    queryKey: [...BOOKINGS_QUERY_KEY, 'payment-status', bookingId],
+    queryFn: () => fetchBookingPaymentStatus(bookingId as string),
+    enabled: Boolean(bookingId) && enabled,
+    staleTime: 0,
+    refetchInterval: (q) => {
+      const d = q.state.data;
+      if (!d || d.isPaid || d.paymentStatus !== 'AwaitingPayment') return false;
+      return Date.now() - pollStartAt.current < PAYMENT_POLL_WINDOW_MS
+        ? PAYMENT_POLL_INTERVAL_MS
+        : false;
+    }
+  });
+
+  const isPaid = query.data?.isPaid === true;
+  useEffect(() => {
+    if (!isPaid || !bookingId) return;
+    // refresh booking list/detail/wallet-related caches once payment is confirmed
+    queryClient.invalidateQueries({
+      queryKey: BOOKINGS_QUERY_KEY,
+      predicate: (q) => q.queryKey[1] !== 'payment-status',
+    });
+  }, [isPaid, bookingId, queryClient]);
+
+  const stillWaiting = query.data?.paymentStatus === 'AwaitingPayment' && !query.data?.isPaid;
+  const timedOut = stillWaiting && !query.isFetching && Date.now() - pollStartAt.current >= PAYMENT_POLL_WINDOW_MS
+
+  const refresh = () => {
+    pollStartAt.current = Date.now();
+    return query.refetch
+  };
+
+  return { query, timedOut, refresh };
 }
