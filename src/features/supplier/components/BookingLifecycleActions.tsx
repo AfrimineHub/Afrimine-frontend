@@ -11,6 +11,7 @@ import {
 import { 
   normalizeLogisticsStage, 
   type BookingDetail,
+  type PaymentStatus,
   shouldHideReleaseActions, 
 } from '@/features/supplier/bookings/bookingsUtils';
 import { getApiErrorMessage } from '@/lib/api/errors';
@@ -33,6 +34,7 @@ const DAILY_CHECK_ITEMS = [
 ] as const;
 
 type DailyCheckKey = (typeof DAILY_CHECK_ITEMS)[number]['key'];
+const FUNDED_PAYMENT_STATUSES: PaymentStatus[] = ['InEscrow', 'PartiallyReleased', 'Released'];
 
 export function BookingLifecycleActions({
   booking,
@@ -80,25 +82,35 @@ export function BookingLifecycleActions({
   };
 
   const fundsLocked = shouldHideReleaseActions(booking);
+  const isFunded = FUNDED_PAYMENT_STATUSES.includes(booking.paymentStatus);
 
   const isSupplier = role === 'supplier';
-  const canDispatch = isSupplier && booking.status === 'approved';
+  const isApprovedOrActive = booking.status === 'approved' || booking.status === 'active';
+  const isActive = booking.status === 'active';
+
+  const canDispatch = 
+    isSupplier && isFunded && !fundsLocked && isApprovedOrActive && stage === 'NotStarted';
+
   const canConfirmArrival =
-    !fundsLocked && booking.status === 'active' && (stage === 'Dispatched' || stage === 'EnRoute');
-  const canDailyCheck = isSupplier && booking.status === 'active' && stage === 'Arrived';
-  const canReturnClearance = !fundsLocked && booking.status === 'active' && stage === 'Arrived';
+    isFunded && !fundsLocked && isActive && (stage === 'Dispatched' || stage === 'EnRoute');
+  
+  const canDailyCheck = isSupplier && isFunded && isActive && stage === 'Arrived';
+  
+  const canReturnClearance = isFunded && !fundsLocked && isActive && stage === 'Arrived';
+  
   const canInsureGit =
-    isSupplier &&
-    (booking.status === 'approved' || booking.status === 'active') &&
-    !gitInsuranceActive &&
-    !booking.gitInsuranceActive;
+    isSupplier && isFunded && isApprovedOrActive &&
+  !gitInsuranceActive && !booking.gitInsuranceActive;
+  
   const canInsurePar =
-    isSupplier && booking.status === 'active' && !parInsuranceActive && !booking.parInsuranceActive;
+    isSupplier && isFunded && isActive && !parInsuranceActive && !booking.parInsuranceActive;
+  
   const canConfirmDelivery = 
     !isSupplier &&
     !fundsLocked &&
     (booking.status === 'approved' || booking.status === 'active') &&
     (booking.paymentStatus === 'InEscrow' || booking.paymentStatus === 'PartiallyReleased');
+  
   const hasAnyAction =
     canDispatch || 
     canConfirmArrival || 
