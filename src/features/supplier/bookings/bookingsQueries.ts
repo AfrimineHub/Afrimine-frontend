@@ -75,7 +75,7 @@ export function useBookingQuery(bookingId: string | undefined) {
       const raw = query.state.data as Record<string, unknown> | undefined;
       const status = typeof raw?.status === 'string' ? raw.status.toLowerCase() : '';
       const awaitingPayment = normalizePaymentStatus(raw?.paymentStatus) === 'AwaitingPayment' && 
-        raw?.isPaid !== true && !raw?.payScrowTransactionNumber
+        raw?.isPaid !== true && !raw?.payscrowTransactionNumber
       return status.includes('approved') && awaitingPayment ? 8000 : false;
     },
   });
@@ -290,7 +290,7 @@ export function useBookingPaymentStatusQuery(bookingId: string|undefined, enable
 
   const refresh = () => {
     pollStartAt.current = Date.now();
-    return query.refetch
+    return query.refetch();
   };
 
   return { query, timedOut, refresh };
