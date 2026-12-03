@@ -27,8 +27,8 @@ export type PaymentStatus =
   | 'Failed';
 
 const PAYMENT_STATUSES: PaymentStatus[] = [
-  'AwaitingPayment', 'InEscrow', 'PartiallyReleased', 'Released',
-  'Disputed', 'RefundPending', 'Refunded', 'Failed',
+  'AwaitingPayment', 'InEscrow', 'PartiallyReleased', 'Released', 'Disputed', 'RefundPending', 'Refunded',
+  'Failed',
 ];
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
