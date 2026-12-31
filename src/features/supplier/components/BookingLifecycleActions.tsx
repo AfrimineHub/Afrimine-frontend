@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/shared/buttons/Button';
 import {
-  useConfirmDeliveryMutation,
   useDailyCheckMutation,
   useDispatchBookingMutation,
   useReturnClearanceMutation,
@@ -48,7 +47,6 @@ export function BookingLifecycleActions({
   const returnMutation = useReturnClearanceMutation();
   const dailyCheckMutation = useDailyCheckMutation();
   const insuranceMutation = useTriggerInsuranceMutation();
-  const confirmDeliveryMutation = useConfirmDeliveryMutation();
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -83,8 +81,9 @@ export function BookingLifecycleActions({
 
   const isSupplier = role === 'supplier';
   const canDispatch = isSupplier && booking.status === 'approved';
+  // Only the buyer (miner) confirms site arrival; the supplier no longer can.
   const canConfirmArrival =
-    !fundsLocked && booking.status === 'active' && (stage === 'Dispatched' || stage === 'EnRoute');
+    !isSupplier && !fundsLocked && booking.status === 'active' && (stage === 'Dispatched' || stage === 'EnRoute');
   const canDailyCheck = isSupplier && booking.status === 'active' && stage === 'Arrived';
   const canReturnClearance = !fundsLocked && booking.status === 'active' && stage === 'Arrived';
   const canInsureGit =
@@ -94,21 +93,13 @@ export function BookingLifecycleActions({
     !booking.gitInsuranceActive;
   const canInsurePar =
     isSupplier && booking.status === 'active' && !parInsuranceActive && !booking.parInsuranceActive;
-  const canConfirmDelivery = 
-    !isSupplier &&
-    !fundsLocked &&
-    (booking.status === 'approved' || booking.status === 'active') &&
-    (booking.paymentStatus === 'InEscrow' || booking.paymentStatus === 'PartiallyReleased');
-    
   const hasAnyAction =
     canDispatch || 
     canConfirmArrival || 
     canDailyCheck || 
     canReturnClearance || 
     canInsureGit || 
-    canInsurePar ||
-    canConfirmDelivery
-    ;
+    canInsurePar;
 
   if (!hasAnyAction && !dailyCheckOpen && !success) return null;
 
@@ -160,22 +151,6 @@ export function BookingLifecycleActions({
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        {canConfirmDelivery ? (
-          <Button
-            type="button"
-            onClick={() =>
-              run(
-                () => confirmDeliveryMutation.mutateAsync(booking.id),
-                'Could not confirm delivery.', 'Delivery confirmed.',
-              )
-            }
-            disabled={confirmDeliveryMutation.isPending}
-          >
-            {confirmDeliveryMutation.isPending ? 'Confirming…' : 'Confirm delivery'}
-          </Button>
-        ) : null}
-        
-
         {canDispatch ? (
           <Button
             type="button"
